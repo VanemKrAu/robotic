@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T12:01:20Z",
+  "updated_at": "2026-12-21T06:40:31Z",
   "sources": {
     "organization": "https://rdap.arin.net/registry/entity/AP-2440",
     "asn": "https://rdap.arin.net/registry/autnum/{asn}",
@@ -13,13 +13,13 @@
     {
       "asn": 4167,
       "name": "AP-2440-4167",
-      "observed_at": "2026-12-19T16:00:00Z",
+      "observed_at": "2026-12-20T16:00:00Z",
       "prefixes": []
     },
     {
       "asn": 60808,
       "name": "AP-2440-60808",
-      "observed_at": "2026-12-19T16:00:00Z",
+      "observed_at": "2026-12-20T16:00:00Z",
       "prefixes": [
         "209.249.57.0/24"
       ]
@@ -27,7 +27,7 @@
     {
       "asn": 399358,
       "name": "ANTHROPIC",
-      "observed_at": "2026-12-19T16:00:00Z",
+      "observed_at": "2026-12-20T16:00:00Z",
       "prefixes": [
         "160.79.104.0/23",
         "2607:6bc0::/48",
@@ -37,15 +37,21 @@
     {
       "asn": 400243,
       "name": "ANTHROPIC-2",
-      "observed_at": "2026-12-19T16:00:00Z",
+      "observed_at": "2026-12-20T16:00:00Z",
       "prefixes": []
     },
     {
       "asn": 401551,
       "name": "ANTHROPIC-3",
-      "observed_at": "2026-12-19T16:00:00Z",
+      "observed_at": "2026-12-20T16:00:00Z",
       "prefixes": []
     }
+  ],
+  "registered_prefixes": [
+    "153.61.0.0/16",
+    "160.79.104.0/21",
+    "216.73.216.0/22",
+    "2607:6bc0::/32"
   ],
   "crawlers": {
     "creationTime": "2026-12-19T23:26:35Z",

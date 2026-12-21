@@ -4,14 +4,19 @@
 import argparse
 import ipaddress
 import json
+import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data/anthropic.json"
+# Optional manual supplement: one prefix per line, "#" comments allowed.
+# Use for Anthropic source addresses observed in logs that none of the
+# automated sources publish yet.
+EXTRA = ROOT / "data/extra_prefixes.txt"
 SOURCES = {
     "organization": "https://rdap.arin.net/registry/entity/AP-2440",
     "asn": "https://rdap.arin.net/registry/autnum/{asn}",
@@ -91,6 +96,35 @@ def crawler_prefixes(feed):
     return [str(network) for network in networks(values)]
 
 
+def registered_prefixes(organization):
+    """Networks registered directly to the Anthropic organization entity.
+
+    These cover address space Anthropic holds but may not currently route
+    (or routes only in part), which the BGP view alone would miss.
+    """
+    values = []
+    for network in organization.get("networks", []):
+        for cidr in network.get("cidr0_cidrs", []):
+            address = cidr.get("v4prefix") or cidr.get("v6prefix")
+            if address is None or "length" not in cidr:
+                raise ValueError(f"Unexpected registered network entry: {network}")
+            values.append(f"{address}/{cidr['length']}")
+    if not values:
+        raise ValueError("Organization record supplied no registered networks")
+    return [str(network) for network in networks(values)]
+
+
+def extra_prefixes():
+    if not EXTRA.exists():
+        return []
+    values = []
+    for line in EXTRA.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            values.append(line)
+    return [str(network) for network in networks(values)]
+
+
 def refresh():
     organization = fetch_json(SOURCES["organization"])
     asns = set()
@@ -127,13 +161,22 @@ def refresh():
             "observed_at": timestamp(observed),
             "prefixes": [str(network) for network in networks(prefixes)],
         })
+    crawlers = fetch_json(SOURCES["crawlers"])
+    created = utc(crawlers["creationTime"])
+    if datetime.now(timezone.utc) - created > timedelta(days=120):
+        print(
+            f"Warning: crawler feed is stale (created {crawlers['creationTime']}); "
+            "check whether Anthropic moved it",
+            file=sys.stderr,
+        )
     return {
         "schema_version": 1,
         "updated_at": timestamp(datetime.now(timezone.utc)),
         "sources": SOURCES,
         "routing_min_peers_seeing": 10,
         "asns": records,
-        "crawlers": fetch_json(SOURCES["crawlers"]),
+        "registered_prefixes": registered_prefixes(organization),
+        "crawlers": crawlers,
         "service_prefixes": service_prefixes(fetch(SOURCES["services"])),
     }
 
@@ -149,7 +192,11 @@ def render(data):
     routes = [prefix for record in data["asns"] for prefix in record["prefixes"]]
     if not routes or not data["service_prefixes"]:
         raise ValueError("Refusing an empty routing or service dataset")
-    sources = collapsed(crawler_prefixes(data["crawlers"]) + data["service_prefixes"])
+    registered = data.get("registered_prefixes", [])
+    extra = extra_prefixes()
+    sources = collapsed(
+        crawler_prefixes(data["crawlers"]) + data["service_prefixes"] + registered + extra
+    )
     all_prefixes = collapsed(routes + sources)
     sets = []
     for version in (4, 6):
@@ -187,13 +234,53 @@ def render(data):
     }
 
 
+def sanity(previous, data):
+    """Refuse a refresh that shrinks coverage implausibly.
+
+    A source changing shape or going half-empty must fail the run and keep
+    the last good exports, not silently unblock address space. Set
+    ALLOW_SHRINK=1 to accept a genuine shrink after reviewing it.
+    """
+    if os.environ.get("ALLOW_SHRINK") == "1" or not previous:
+        return
+    old_asns = {record["asn"] for record in previous.get("asns", [])}
+    new_asns = {record["asn"] for record in data["asns"]}
+    if old_asns - new_asns:
+        raise ValueError(
+            f"ASN registrations disappeared: {sorted(old_asns - new_asns)}; "
+            "review before accepting (ALLOW_SHRINK=1)"
+        )
+
+    def total(dataset):
+        values = [p for record in dataset.get("asns", []) for p in record["prefixes"]]
+        values += dataset.get("registered_prefixes", [])
+        values += dataset.get("service_prefixes", [])
+        try:
+            values += crawler_prefixes(dataset["crawlers"])
+        except (KeyError, TypeError, ValueError):
+            pass
+        return len(collapsed(values)) if values else 0
+
+    old_total, new_total = total(previous), total(data)
+    if old_total and new_total < old_total * 0.7:
+        raise ValueError(
+            f"Prefix count dropped from {old_total} to {new_total}; "
+            "review before accepting (ALLOW_SHRINK=1)"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--render", action="store_true", help="regenerate exports from local data without fetching")
     mode.add_argument("--check", action="store_true", help="check local data/export consistency without writing or fetching")
     args = parser.parse_args()
-    data = json.loads(DATA.read_text(encoding="utf-8")) if args.render or args.check else refresh()
+    previous = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else None
+    if args.render or args.check:
+        data = previous
+    else:
+        data = refresh()
+        sanity(previous, data)
     outputs = render(data)
     outputs[DATA] = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     if args.check:

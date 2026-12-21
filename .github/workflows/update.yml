@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: update-blocklists
@@ -42,3 +43,14 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update Anthropic blocklists'
           git push origin "HEAD:$DEFAULT_BRANCH"
+
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Blocklist update failed'
+          existing=$(gh issue list --state open --search "in:title $title" --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh issue create --title "$title" --body "The scheduled blocklist update failed; the last good exports are unchanged. A source may have changed shape or coverage shrank implausibly. See the failed run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi

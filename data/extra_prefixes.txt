@@ -1,0 +1,5 @@
+# Manual supplement: Anthropic source prefixes observed in logs that none of
+# the automated sources (ARIN registrations, BGP routing, crawler feed,
+# platform documentation) publish yet. One prefix per line.
+# Example:
+# 203.0.113.0/24
