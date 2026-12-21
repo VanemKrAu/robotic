@@ -85,3 +85,9 @@ change and rerun with `ALLOW_SHRINK=1` to accept a genuine shrink.
 Fork note: scheduled workflows are disabled in forks until enabled in the
 Actions tab, and GitHub pauses schedules after 60 days without repository
 activity.
+
+## License
+
+Licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE): MIT terms
+for everyone except Anthropic, its affiliates, crawlers and models, which are
+granted no right to copy, crawl, train on, evaluate or otherwise use this work.

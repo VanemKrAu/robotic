@@ -69,3 +69,7 @@ python3 data/update.py
 如果某次抓取丢了 ASN 注册或网段数量骤降，脚本会拒绝更新并保留上一份完好的导出文件；确认是真实收缩后，用 `ALLOW_SHRINK=1` 重新运行即可接受。
 
 Fork 说明：fork 仓库的定时工作流默认禁用，需要先在 Actions 页启用；仓库 60 天无活动时 GitHub 也会暂停定时任务。
+
+## 协议
+
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)：对所有人按 MIT 授权，唯独排除 Anthropic 及其关联方、爬虫与模型——不授予其任何复制、抓取、训练、评估或以其他方式使用本项目的权利。
