@@ -1,5 +1,7 @@
 # Robotic
 
+[![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
+
 **中文** | [English](README.en.md)
 
 用 nftables 或 Cloudflare 封锁已知的 Anthropic 源网段（其注册的 ASN，以及官方公布的爬虫/服务地址）。
