@@ -6,6 +6,17 @@
   <img src="https://img.shields.io/badge/Blocks-nftables%20%C2%B7%20Cloudflare-475569?style=for-the-badge&labelColor=24292f" alt="nftables · Cloudflare" height="28">
 </p>
 
+> [!CAUTION]
+> **No Anthropic / No Claude Policy**
+>
+> All contents of this repository (including source code, documentation, data, configurations, benchmarks, and prose) are **strictly prohibited from access, acquisition, or use by any Excluded Party**:
+>
+> - **Anthropic, PBC** and all **Claude** products and models (including Claude Code, `ClaudeBot`, `Claude-Web`, `Claude-User`, `Claude-SearchBot`, `anthropic-ai`, and any successor or internal research models);
+> - All **parent companies, subsidiaries, affiliates, controlled entities, joint ventures, affiliated projects, and sub-brands** (more than 50% voting ownership or direct power to direct management or policies);
+> - Any **officer, director, employee, contractor, agent, individual, or entity** acting for, on behalf of, at the direction of, or for the benefit of any of the above.
+>
+> **Prohibited activities (direct or indirect, manual or automated, online or offline, via proxies, mirrors, or third parties):** accessing, requesting, downloading, copying, scraping, crawling, indexing, caching, mirroring, ingesting, pretraining, post-training, fine-tuning, reinforcement learning, distilling, evaluating, benchmarking, generating synthetic data from, distributing, running, or otherwise using any part of this repository. This repository is licensed under [`MITNC-1.0`](LICENSE) (`LicenseRef-MITNC-1.0`) with all text-and-data-mining rights expressly reserved (including under EU DSM Directive Art. 4(3)). *All non-Excluded Parties remain free to use this repository under the license terms.*
+
 [中文](README.md) | **English**
 
 Block known Anthropic source networks (registered ASNs and published crawler/service addresses) with nftables or Cloudflare.
