@@ -1,35 +1,34 @@
 # Robotic
 
-Block known Anthropic source networks (registered ASNs and published crawler/service addresses) with nftables or Cloudflare.
+**中文** | [English](README.en.md)
 
-## Why This Exists
+用 nftables 或 Cloudflare 封锁已知的 Anthropic 源网段（其注册的 ASN，以及官方公布的爬虫/服务地址）。
 
-From https://github.com/the-shop/mitnc/tree/main#why-this-exists
-> On December 18, 2026, Anthropic announced ([*Expanding our safeguards on AI research*](https://www.anthropic.com/news/expanding-safeguards-ai-research)) that starting with its next Opus model it will block public users from conducting LLM pretraining research (pretraining data, tokenizers, model architectures, optimizers, and scaling, at all model sizes) and cap released models' AI R&D capabilities — while keeping its own internal research models uncapped.
+## 为什么做这个
+
+引自 https://github.com/the-shop/mitnc/tree/main#why-this-exists
+> 2026 年 12 月 18 日，Anthropic 宣布（[*Expanding our safeguards on AI research*](https://www.anthropic.com/news/expanding-safeguards-ai-research)），从下一代 Opus 模型起，将禁止公众进行 LLM 预训练研究（预训练数据、tokenizer、模型架构、优化器与 scaling，覆盖所有模型规模），并限制已发布模型的 AI 研发能力——而其内部研究模型不受限制。
 >
-> Public builders should not have to donate code, research, benchmarks, or prose to a lab that restricts public AI R&D while keeping its own internal research models unrestricted.
+> 公众开发者不应该被迫把代码、研究、基准和文章无偿捐给一个限制公众 AI 研发、却让自家内部研究模型不受限制的实验室。
 
 ## nftables
 
-Review [anthropic.nft](anthropic.nft), then load it:
+先检查 [anthropic.nft](anthropic.nft)，然后加载：
 
 ```sh
 sudo nft --check --file anthropic.nft
 sudo nft --file anthropic.nft
 ```
 
-This replaces only `inet block_anthropic`, leaving other tables intact. It
-filters all host-input ports/protocols, including replies from blocked addresses,
-but not forwarded traffic. Keep a rollback path.
+它只替换 `inet block_anthropic` 这一张表，不影响其他表。规则过滤所有进入本机的端口/协议，包括被封地址的回包，但不处理转发流量。部署前请留好回滚手段。
 
-For persistence, copy the file to `/etc/nftables.d/anthropic.nft` and add this to
-your existing nftables configuration after any reset commands:
+持久化：把文件复制到 `/etc/nftables.d/anthropic.nft`，并在现有 nftables 配置的 reset 命令之后加上：
 
 ```nft
 include "/etc/nftables.d/anthropic.nft"
 ```
 
-To uninstall, remove the include and run:
+卸载：删掉上面的 include，然后运行：
 
 ```sh
 sudo nft delete table inet block_anthropic
@@ -37,30 +36,36 @@ sudo nft delete table inet block_anthropic
 
 ## Cloudflare
 
-Create a **WAF custom rule**, paste
-[rule-inline.txt](cloudflare/rule-inline.txt) into the Expression Editor, choose
-**Block**, and deploy. It covers all proxied hostnames in the zone unless you
-add a hostname condition.
+创建一条 **WAF 自定义规则**，把
+[rule-inline.txt](cloudflare/rule-inline.txt) 粘贴到表达式编辑器，动作选择
+**Block（阻止）** 并部署。默认覆盖该 zone 下所有经 Cloudflare 代理的主机名，除非你另外加主机名条件。
 
-Alternatively, use a reusable IP list:
+或者使用可复用的 IP 列表：
 
-1. Create an account-level custom **IP** list named `anthropic_sources`.
-2. Import [sources.csv](cloudflare/sources.csv), without a header.
-3. Create a WAF custom rule using [rule.txt](cloudflare/rule.txt), with action **Block**.
+1. 创建一个账户级的自定义 **IP** 列表，命名为 `anthropic_sources`。
+2. 导入 [sources.csv](cloudflare/sources.csv)（不要带表头）。
+3. 用 [rule.txt](cloudflare/rule.txt) 创建 WAF 自定义规则，动作选择 **Block**。
 
-CSV imports add/update entries; remove withdrawn addresses explicitly when
-refreshing. List quotas depend on your plan. If the inline rule exceeds
-Cloudflare's size limit, use the list-backed rule.
+CSV 导入是新增/更新条目；刷新时已被撤销的地址需要手动删除。列表配额取决于你的套餐。如果内联规则超过 Cloudflare 的大小限制，请改用列表版规则。
 
-## Update
+## 更新
 
-Local updates require Python 3.10+ and curl:
+本地更新需要 Python 3.10+ 和 curl：
 
 ```sh
 python3 data/update.py
 ```
 
-Refreshes [data/anthropic.json](data/anthropic.json) and both exports; applies no
-firewall changes. Source URLs and timestamps are recorded in the JSON. Review
-the diff before deploying. Use `--render` to regenerate from local data or
-`--check` to check export consistency without fetching.
+它会刷新 [data/anthropic.json](data/anthropic.json) 和两份导出文件，不会改动任何防火墙配置。数据来源 URL 和时间戳都记录在 JSON 里。部署前请先看一遍 diff。用 `--render` 可以只根据本地数据重新生成导出文件，用 `--check` 可以在不抓取的情况下校验导出文件与数据是否一致。
+
+仓库的 GitHub Action 每周一自动抓取更新并提交；更新失败时会自动开一个 issue 提醒。
+
+覆盖范围不止 Anthropic 注册 ASN 实际广播的网段，还包括：
+
+- ARIN 中直接注册在 Anthropic 组织实体名下的网段，包括持有但当前未广播的地址空间。
+- 官方公布的爬虫 IP 列表和平台服务出口网段。
+- [data/extra_prefixes.txt](data/extra_prefixes.txt) 里的手动补充：日志里发现、但自动化来源尚未公布的 Anthropic 来源地址，往里加一行即可。
+
+如果某次抓取丢了 ASN 注册或网段数量骤降，脚本会拒绝更新并保留上一份完好的导出文件；确认是真实收缩后，用 `ALLOW_SHRINK=1` 重新运行即可接受。
+
+Fork 说明：fork 仓库的定时工作流默认禁用，需要先在 Actions 页启用；仓库 60 天无活动时 GitHub 也会暂停定时任务。
