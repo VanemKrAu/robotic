@@ -1,5 +1,7 @@
 # Robotic
 
+[![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
+
 [中文](README.md) | **English**
 
 Block known Anthropic source networks (registered ASNs and published crawler/service addresses) with nftables or Cloudflare.
