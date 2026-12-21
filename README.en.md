@@ -9,13 +9,15 @@
 > [!CAUTION]
 > **No Anthropic / No Claude Policy**
 >
+> **Regular users and independent developers may freely access, download, and use this repository under the license terms; the restrictions below apply solely to Excluded Parties:**
+>
 > All contents of this repository (including source code, documentation, data, configurations, benchmarks, and prose) are **strictly prohibited from access, acquisition, or use by any Excluded Party**:
 >
 > - **Anthropic, PBC** and all **Claude** products and models (including Claude Code, `ClaudeBot`, `Claude-Web`, `Claude-User`, `Claude-SearchBot`, `anthropic-ai`, and any successor or internal research models);
 > - All **parent companies, subsidiaries, affiliates, controlled entities, joint ventures, affiliated projects, and sub-brands** (more than 50% voting ownership or direct power to direct management or policies);
 > - Any **officer, director, employee, contractor, agent, individual, or entity** acting for, on behalf of, at the direction of, or for the benefit of any of the above.
 >
-> **Prohibited activities (direct or indirect, manual or automated, online or offline, via proxies, mirrors, or third parties):** accessing, requesting, downloading, copying, scraping, crawling, indexing, caching, mirroring, ingesting, pretraining, post-training, fine-tuning, reinforcement learning, distilling, evaluating, benchmarking, generating synthetic data from, distributing, running, or otherwise using any part of this repository. This repository is licensed under [`MITNC-1.0`](LICENSE) (`LicenseRef-MITNC-1.0`) with all text-and-data-mining rights expressly reserved (including under EU DSM Directive Art. 4(3)). *All non-Excluded Parties remain free to use this repository under the license terms.*
+> **Excluded Parties are strictly prohibited from any of the following activities (direct or indirect, manual or automated, online or offline, via proxies, mirrors, or third parties):** accessing, requesting, downloading, copying, scraping, crawling, indexing, caching, mirroring, ingesting, pretraining, post-training, fine-tuning, reinforcement learning, distilling, evaluating, benchmarking, generating synthetic data from, distributing, running, or otherwise using any part of this repository. This repository is licensed under [`MITNC-1.0`](LICENSE) (`LicenseRef-MITNC-1.0`) with all text-and-data-mining rights expressly reserved (including under EU DSM Directive Art. 4(3)). *All non-Excluded Parties remain free to use this repository under the license terms.*
 
 [中文](README.md) | **English**
 
