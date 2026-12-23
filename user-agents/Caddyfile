@@ -1,0 +1,4 @@
+# Generated from data/anthropic.json by data/update.py; do not edit by hand.
+# Import inside a site block.
+@anthropic_ua header_regexp User-Agent (?i)(ClaudeBot|Claude-SearchBot|Claude-User|Claude-Agent)
+respond @anthropic_ua 403
